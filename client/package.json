@@ -13,8 +13,8 @@
     "build": "react-scripts build"
   },
   "overrides": {
-    "ajv": "^8.11.0",
-    "ajv-keywords": "5.1.0"
+    "ajv": "6.12.6",
+    "ajv-keywords": "3.5.2"
   },
   "eslintConfig": {
     "extends": ["react-app"]
