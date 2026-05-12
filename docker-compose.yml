@@ -1,0 +1,213 @@
+version: '3.8'
+
+# ╔══════════════════════════════════════════════════════════════════╗
+# ║  SENSOR-GRID  —  docker-compose.yml                             ║
+# ║  Red bridge 172.20.0.0/24  ·  4 nodos sensor  +  monitoring     ║
+# ║                                                                  ║
+# ║  Paneles React:                                                  ║
+# ║    sensor1  →  localhost:3001                                    ║
+# ║    sensor2  →  localhost:3002                                    ║
+# ║    sensor3  →  localhost:3003                                    ║
+# ║    sensor4  →  localhost:3004                                    ║
+# ║  Grafana    →  localhost:3000   (admin / admin)                  ║
+# ║  Prometheus →  localhost:9090                                    ║
+# ║  cAdvisor   →  localhost:8090                                    ║
+# ╚══════════════════════════════════════════════════════════════════╝
+
+networks:
+  sensor-net:
+    driver: bridge
+    ipam:
+      driver: default
+      config:
+        - subnet: 172.20.0.0/24
+          gateway: 172.20.0.1
+
+volumes:
+  sensor1_data:
+  sensor2_data:
+  sensor3_data:
+  sensor4_data:
+  grafana_data:
+  prometheus_data:
+
+# ── Plantilla base compartida por los 4 nodos ─────────────────────────────
+x-sensor-base: &sensor-base
+  build:
+    context: .
+    dockerfile: Dockerfile
+  image: sensor-grid:latest
+  restart: unless-stopped
+
+services:
+
+  # ── Nodos sensor ──────────────────────────────────────────────────────────
+
+  sensor1:
+    <<: *sensor-base
+    container_name: sensor1
+    hostname: sensor1
+    networks:
+      sensor-net:
+        ipv4_address: 172.20.0.2
+    ports:
+      - "3001:3000"
+    environment:
+      SERVER_ID: sensor1
+      SERVER_IP: 172.20.0.2
+      PEERS: sensor2:172.20.0.3,sensor3:172.20.0.4,sensor4:172.20.0.5
+    volumes:
+      - sensor1_data:/app/data
+
+  sensor2:
+    <<: *sensor-base
+    container_name: sensor2
+    hostname: sensor2
+    networks:
+      sensor-net:
+        ipv4_address: 172.20.0.3
+    ports:
+      - "3002:3000"
+    environment:
+      SERVER_ID: sensor2
+      SERVER_IP: 172.20.0.3
+      PEERS: sensor1:172.20.0.2,sensor3:172.20.0.4,sensor4:172.20.0.5
+    volumes:
+      - sensor2_data:/app/data
+    depends_on: [sensor1]
+
+  sensor3:
+    <<: *sensor-base
+    container_name: sensor3
+    hostname: sensor3
+    networks:
+      sensor-net:
+        ipv4_address: 172.20.0.4
+    ports:
+      - "3003:3000"
+    environment:
+      SERVER_ID: sensor3
+      SERVER_IP: 172.20.0.4
+      PEERS: sensor1:172.20.0.2,sensor2:172.20.0.3,sensor4:172.20.0.5
+    volumes:
+      - sensor3_data:/app/data
+    depends_on: [sensor1]
+
+  sensor4:
+    <<: *sensor-base
+    container_name: sensor4
+    hostname: sensor4
+    networks:
+      sensor-net:
+        ipv4_address: 172.20.0.5
+    ports:
+      - "3004:3000"
+    environment:
+      SERVER_ID: sensor4
+      SERVER_IP: 172.20.0.5
+      PEERS: sensor1:172.20.0.2,sensor2:172.20.0.3,sensor3:172.20.0.4
+    volumes:
+      - sensor4_data:/app/data
+    depends_on: [sensor1]
+
+  # ── Stack de monitoreo ────────────────────────────────────────────────────
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    hostname: prometheus
+    networks:
+      sensor-net:
+        ipv4_address: 172.20.0.10
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--storage.tsdb.retention.time=30d'
+      - '--web.enable-lifecycle'
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    hostname: grafana
+    networks:
+      sensor-net:
+        ipv4_address: 172.20.0.11
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_SERVER_ROUTER_LOGGING: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+    restart: unless-stopped
+    depends_on: [prometheus]
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:latest
+    container_name: cadvisor
+    hostname: cadvisor
+    networks:
+      sensor-net:
+        ipv4_address: 172.20.0.12
+    ports:
+      - "8090:8080"
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker:/var/lib/docker:ro
+    privileged: true
+    restart: unless-stopped
+
+  node-exporter:
+    image: prom/node-exporter:latest
+    container_name: node-exporter
+    hostname: node-exporter
+    networks:
+      sensor-net:
+        ipv4_address: 172.20.0.13
+    ports:
+      - "9100:9100"
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    command:
+      - '--path.procfs=/host/proc'
+      - '--path.rootfs=/rootfs'
+      - '--path.sysfs=/host/sys'
+      - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)'
+    restart: unless-stopped
+
+  # ── GPU NVIDIA (perfil opcional: docker compose --profile gpu up) ─────────
+  dcgm-exporter:
+    image: nvcr.io/nvidia/k8s/dcgm-exporter:3.3.5-3.4.0-ubuntu22.04
+    container_name: dcgm-exporter
+    hostname: dcgm-exporter
+    networks:
+      sensor-net:
+        ipv4_address: 172.20.0.14
+    ports:
+      - "9400:9400"
+    environment:
+      DCGM_EXPORTER_LISTEN: ":9400"
+      DCGM_EXPORTER_KUBERNETES: "false"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    restart: unless-stopped
+    profiles: [gpu]

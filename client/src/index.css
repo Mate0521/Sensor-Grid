@@ -1,0 +1,70 @@
+/* ── Reset ──────────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── Tokens de diseño ───────────────────────────────────────────────────── */
+:root {
+  --bg0:      #080c18;   /* fondo raíz */
+  --bg1:      #0d1120;   /* header / nav */
+  --bg2:      #121929;   /* secciones internas */
+  --bg3:      #182035;
+  --bgcard:   #1a2440;   /* tarjetas */
+  --bghover:  #1f2b4a;
+  --border:   #263352;
+  --borderfaint: #1a2540;
+
+  --text0: #e8edf5;      /* texto principal */
+  --text1: #8899bb;      /* texto secundario */
+  --text2: #4a5878;      /* texto atenuado */
+
+  /* Acentos por servidor */
+  --cyan:   #00bfff;     /* sensor1 */
+  --green:  #00ff88;     /* sensor2 */
+  --amber:  #ffb300;     /* sensor3 */
+  --purple: #bb86fc;     /* sensor4 */
+
+  --red:    #ff4466;
+
+  --mono: 'JetBrains Mono', 'Courier New', monospace;
+  --sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+}
+
+/* ── Base ───────────────────────────────────────────────────────────────── */
+html, body, #root {
+  height: 100%;
+  background: var(--bg0);
+  color: var(--text0);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── Scrollbar ──────────────────────────────────────────────────────────── */
+::-webkit-scrollbar          { width: 5px; height: 5px; }
+::-webkit-scrollbar-track    { background: var(--bg1); }
+::-webkit-scrollbar-thumb    { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #3a4a6c; }
+
+/* ── Utilidades ─────────────────────────────────────────────────────────── */
+.mono { font-family: var(--mono); }
+
+/* ── Animaciones ────────────────────────────────────────────────────────── */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.25; }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0);     }
+}
+
+@keyframes glow-pulse {
+  0%, 100% { box-shadow: 0 0 6px currentColor; }
+  50%       { box-shadow: 0 0 14px currentColor; }
+}
+
+.fade-up {
+  animation: fadeUp 0.22s ease-out both;
+}
