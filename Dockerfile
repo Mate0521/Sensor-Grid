@@ -1,15 +1,16 @@
 # ╔══════════════════════════════════════════════════════════════════╗
 # ║  SENSOR-GRID — Dockerfile multi-stage                           ║
-# ║  Stage 1 : Build React (node:20-alpine)                         ║
+# ║  Stage 1 : Build React con Vite (node:20-alpine)                ║
 # ║  Stage 2 : Runtime Node.js + Python (node:20-alpine)            ║
 # ╚══════════════════════════════════════════════════════════════════╝
 
-# ── Stage 1: Compilar el cliente React ───────────────────────────────────────
-FROM node:18-alpine AS react-builder
+# ── Stage 1: Build React con Vite ────────────────────────────────────────────
+# Vite no tiene las incompatibilidades ajv/schema-utils de react-scripts@5.
+FROM node:20-alpine AS react-builder
 
 WORKDIR /build
 COPY client/package*.json ./
-RUN npm install --legacy-peer-deps
+RUN npm install
 COPY client/ ./
 RUN npm run build
 
