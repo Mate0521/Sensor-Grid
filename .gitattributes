@@ -1,0 +1,23 @@
+# Auto-detect text files
+* text=auto
+
+# Source code
+*.js text eol=lf
+*.jsx text eol=lf
+*.py text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+
+# Config files
+*.yml text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+*.conf text eol=lf
+
+# Documentation
+*.md text eol=lf
+
+# Binaries
+*.png binary
+*.jpg binary
+*.ico binary
