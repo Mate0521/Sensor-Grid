@@ -40,3 +40,12 @@ Desktop.ini
 .vscode/
 *.sublime-project
 *.sublime-workspace
+
+# ── Environment ────────────────────────────────────────────────────────────────
+.env
+.env.local
+.env.production
+
+# ── Logs ──────────────────────────────────────────────────────────────────────
+*.log
+logs/
