@@ -644,6 +644,9 @@ Sin GPU NVIDIA, omite `--profile gpu` y el resto del stack funciona normal.
 
 ## 11. Detener y limpiar el proyecto
 
+> **Nota:** Los datos de SQLite se almacenan en volúmenes Docker persistentes.
+> Usa `docker compose down -v` para eliminarlos junto con los contenedores.
+
 ### Solo detener (conserva datos)
 
 ```bash
