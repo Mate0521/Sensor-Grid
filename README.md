@@ -1,5 +1,15 @@
 # Sensor Grid — Guía de Uso
 
+<p align="center">
+  <img src="https://img.shields.io/badge/status-active-success" alt="Status">
+  <img src="https://img.shields.io/badge/license-MIT-blue" alt="License">
+  <img src="https://img.shields.io/badge/docker-compose-2496ED?logo=docker" alt="Docker">
+  <img src="https://img.shields.io/badge/node-20-green?logo=node.js" alt="Node">
+  <img src="https://img.shields.io/badge/react-18-61DAFB?logo=react" alt="React">
+  <img src="https://img.shields.io/badge/python-3-yellow?logo=python" alt="Python">
+  <img src="https://img.shields.io/badge/grafana-11-F46800?logo=grafana" alt="Grafana">
+</p>
+
 Stack de monitoreo IoT con 4 nodos sensor, panel React, base de datos SQLite,
 WebSocket en tiempo real y observabilidad completa con Prometheus + Grafana.
 
