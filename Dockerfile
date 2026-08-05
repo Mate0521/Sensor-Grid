@@ -6,7 +6,7 @@
 
 # ── Stage 1: Build React con Vite ────────────────────────────────────────────
 # Vite no tiene las incompatibilidades ajv/schema-utils de react-scripts@5.
-FROM node:20-alpine AS react-builder
+FROM node:25-alpine AS react-builder
 
 WORKDIR /build
 COPY client/package*.json ./
@@ -15,7 +15,7 @@ COPY client/ ./
 RUN npm run build
 
 # ── Stage 2: Imagen final de runtime ─────────────────────────────────────────
-FROM node:20-alpine
+FROM node:25-alpine
 
 LABEL org.opencontainers.image.title="sensor-grid"
 LABEL org.opencontainers.image.description="IoT sensor monitoring node — Node.js + Python + SQLite"
